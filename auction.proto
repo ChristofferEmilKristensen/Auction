@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package auction;
+
+// Change this to match your Go module path.
+option go_package = "auction/auctionpb";
+
+// Auction service with two RPCs: Bid and Result.
+service Auction {
+  rpc Bid (BidRequest) returns (BidReply);
+  rpc Result (ResultRequest) returns (ResultReply);
+
+rpc Replicate (ReplicationRequest) returns (ReplicationReply);
+}
+
+// Client -> Bid
+message BidRequest {
+  int32 amount = 1;
+  string bidder_id = 2;
+}
+
+message BidReply {
+  // "success", "fail", "exception"
+  string status = 1;
+  string info = 2;
+  int32 highest_bid = 3;
+  string highest_bidder = 4;
+}
+
+// Client -> Result
+message ResultRequest {}
+
+message ResultReply {
+  bool finished = 1;
+  int32 highest_bid = 2;
+  string highest_bidder = 3;
+  string info = 4;
+}
+
+message ReplicationRequest {
+  int32 highest_bid = 1;
+  string highest_bidder = 2;
+  repeated string registered_bidders = 3;
+  int64 end_unix_nano = 4; // same auction end time on both nodes
+}
+
+message ReplicationReply {
+  bool ok = 1;
+}
